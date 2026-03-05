@@ -1,0 +1,486 @@
+% ─────────────────────────────────────────────────────────────────────────────
+%  Q2: Labor Market Indicators & Monetary Policy Implications
+%  Penn Economics | Fed Challenge 2026
+%  Compile: pdflatex q2_labor_market_slides.tex  (run twice for refs)
+% ─────────────────────────────────────────────────────────────────────────────
+
+\documentclass[aspectratio=169, 10pt]{beamer}
+
+% ── Packages ─────────────────────────────────────────────────────────────────
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usepackage{microtype}
+\usepackage{booktabs}
+
+% ── Colors ───────────────────────────────────────────────────────────────────
+\definecolor{pennnavy}{RGB}{27,42,74}
+\definecolor{penngold}{RGB}{153,127,58}
+\definecolor{steelblue}{RGB}{46,125,201}
+\definecolor{lightgray}{RGB}{247,247,247}
+\definecolor{midgray}{RGB}{120,120,120}
+\definecolor{alertred}{RGB}{192,57,43}
+
+% ── Theme wiring ─────────────────────────────────────────────────────────────
+\setbeamercolor{palette primary}{bg=pennnavy, fg=white}
+\setbeamercolor{frametitle}{bg=pennnavy, fg=white}
+\setbeamercolor{background canvas}{bg=white}
+\setbeamercolor{normal text}{fg=pennnavy}
+\setbeamercolor{itemize item}{fg=penngold}
+\setbeamercolor{itemize subitem}{fg=steelblue}
+\setbeamercolor{block title}{bg=pennnavy, fg=white}
+\setbeamercolor{block body}{bg=lightgray, fg=pennnavy}
+\setbeamercolor{alerted text}{fg=alertred}
+\setbeamercolor{alertblock title}{bg=alertred, fg=white}
+\setbeamercolor{alertblock body}{bg=alertred!10, fg=pennnavy}
+
+\setbeamerfont{frametitle}{size=\normalsize, series=\bfseries}
+\setbeamerfont{framesubtitle}{size=\scriptsize}
+
+\setbeamertemplate{itemize item}{\color{penngold}\textbullet}
+\setbeamertemplate{itemize subitem}{\color{steelblue}--}
+\setbeamertemplate{navigation symbols}{}
+
+% ── Compact frametitle: title + gold rule only (subtitle inline) ──────────────
+\setbeamertemplate{frametitle}{%
+  \vspace{0.2em}%
+  {\usebeamerfont{frametitle}\usebeamercolor[fg]{frametitle}\insertframetitle}%
+  \ifx\insertframesubtitle\empty\else%
+    \quad{\color{midgray}\scriptsize\insertframesubtitle}%
+  \fi%
+  \\[-0.2em]{\color{penngold}\rule{\textwidth}{0.5pt}}%
+  \vspace{-0.1em}%
+}
+
+% ── Footline ─────────────────────────────────────────────────────────────────
+\setbeamertemplate{footline}{%
+  \begin{beamercolorbox}[wd=\paperwidth, ht=0.25cm, dp=0.08cm,
+                         leftskip=0.4em, rightskip=0.4em]{palette primary}%
+    {\tiny Penn Economics \textbar{} Fed Challenge 2026 \textbar{} March 2026}%
+    \hfill%
+    {\tiny \insertframenumber\,/\,\inserttotalframenumber\hspace{0.3em}}%
+  \end{beamercolorbox}%
+}
+
+% ── Title page ────────────────────────────────────────────────────────────────
+% Everything placed via TikZ page coordinates -- completely avoids beamer
+% frame text-area clipping and \vfill collapse issues.
+\setbeamertemplate{title page}{%
+  \begin{tikzpicture}[remember picture, overlay]
+    % Navy background
+    \fill[pennnavy] (current page.south west) rectangle (current page.north east);
+    % Centered content block
+    \node[align=center] at (current page.center) {%
+      {\Large\bfseries\color{white}\inserttitle}\\[0.45em]%
+      {\color{penngold}\rule{7cm}{0.9pt}}\\[0.45em]%
+      {\normalsize\color{white!85!black}\insertsubtitle}\\[0.9em]%
+      {\small\color{white!65!black}\insertauthor}\\[0.25em]%
+      {\footnotesize\color{white!50!black}\insertdate}%
+    };
+  \end{tikzpicture}%
+}
+
+% ── Helpers ───────────────────────────────────────────────────────────────────
+\newcommand{\tightsep}{\setlength\itemsep{1pt}\setlength\parsep{0pt}\setlength\topsep{2pt}}
+
+% Key takeaway strip -- gold rule + bold tiny text (parbox ensures wrapping)
+\newcommand{\keytakeaway}[1]{%
+  \vspace{0.05em}%
+  {\color{penngold}\hrule height 0.5pt}%
+  \vspace{0.02em}%
+  \parbox{\linewidth}{\tiny\raggedright\textbf{\color{pennnavy}Takeaway:\enspace}\color{pennnavy}#1}%
+}
+
+% Attributed quote box (light blue-gray tint)
+\definecolor{quotebg}{RGB}{234,240,250}
+\newcommand{\fedquote}[2]{%
+  \colorbox{quotebg}{%
+    \parbox{\dimexpr\linewidth-2\fboxsep\relax}{%
+      \scriptsize\color{steelblue!90!black}\textit{``#1''}%
+      \hfill{\color{midgray}\tiny ---\,#2}%
+    }%
+  }%
+}
+
+% ── Metadata ─────────────────────────────────────────────────────────────────
+\title{Labor Market Indicators}
+\subtitle{and Monetary Policy Implications}
+\author{Penn Economics \textbar{} Fed Challenge 2026}
+\date{March 2026 \quad\textbar\quad Data: BLS, BEA, FRED (as of Feb 2026)}
+
+% ─────────────────────────────────────────────────────────────────────────────
+\begin{document}
+
+% ── SLIDE 1: Title ────────────────────────────────────────────────────────────
+\begin{frame}[plain]
+  \titlepage
+\end{frame}
+
+% ── SLIDE 2: Thesis ───────────────────────────────────────────────────────────
+\begin{frame}[shrink=3]{The Low-Hire, Low-Fire Economy%
+  \hfill{\normalfont\tiny\color{midgray}Waller, Feb 23, 2026; Williams, Mar 3, 2026}}
+
+  % Key-number strip
+  \resizebox{\textwidth}{!}{%
+  \begin{tikzpicture}
+    \foreach \val/\lbl/\xpos in {%
+      {4.3\%}/{U-3 Unemployment}/0,%
+      {+73k}/{3M Payroll Avg}/4.0,%
+      {$<$1.0}/{V/U Ratio}/8.0,%
+      {2.0\%}/{Quits Rate}/12.0%
+    }{
+      \node[fill=pennnavy, text=white, rounded corners=3pt,
+            minimum width=3.4cm, minimum height=1.05cm,
+            align=center, font=\small] at (\xpos,0)
+        {\textbf{\large\val}\\[2pt]\tiny\lbl};
+    }
+  \end{tikzpicture}
+  }
+
+  \vspace{0.1em}
+  {\color{penngold}\rule{\textwidth}{0.4pt}}
+  \vspace{0.05em}
+
+  % Indicator definitions: 2x2 grid
+  \begin{columns}[T]
+    \column{0.495\textwidth}
+    {\scriptsize
+      \textbf{U-3 Unemployment} -- BLS headline rate; counts those actively
+      searching for work (excludes discouraged/part-time workers).
+      \textit{Why unique:} most widely cited; most market-moving single
+      labor statistic; directly enters FOMC reaction function.
+
+      \vspace{4pt}
+      \textbf{3M Payroll Avg} -- 3-month rolling average of nonfarm payroll
+      additions (BLS establishment survey).
+      \textit{Why unique:} smooths weather, strikes, and seasonal noise that
+      distort any single month; ~100k is the demographic breakeven rate
+      at which unemployment holds steady.
+    }
+
+    \column{0.495\textwidth}
+    {\scriptsize
+      \textbf{V/U Ratio} -- JOLTS job openings divided by BLS unemployed
+      persons. Measures how many vacancies exist per job seeker.
+      \textit{Why unique:} the key Beveridge Curve tightness coordinate;
+      $>$1.0 = workers have leverage; $<$1.0 = employers have leverage.
+
+      \vspace{4pt}
+      \textbf{Quits Rate} -- Share of employed workers who voluntarily
+      leave their jobs in a given month (JOLTS).
+      \textit{Why unique:} a pure worker-confidence signal; workers
+      only quit when they expect to find something better --
+      a falling quits rate signals a frozen, low-mobility labor market.
+    }
+  \end{columns}
+
+  \vspace{0.05em}
+  {\color{penngold}\rule{\textwidth}{0.4pt}}
+  \vspace{0.05em}
+
+  \fedquote{Employers [are] not laying off but also not hiring --- payroll employment in the United States probably fell in 2025, only the third time since 1945 outside of a recession.}{Gov.\ Waller, Jan 30, 2026}
+
+  \begin{itemize}\scriptsize\tightsep
+    \item All four indicators simultaneously soft -- consistent demand-side cooling, not noise
+    \item Prime-age EPOP 80.9\% (above Jan 2020 peak): supply is healthy, weakness is in \textit{hiring}
+    \item \textbf{Policy read:} balance of risks tilted to the downside; Fed cannot afford to fall behind
+  \end{itemize}
+
+  \keytakeaway{All four indicators point the same direction: demand for labor has cooled materially. The labor market is frozen, not collapsing --- but the balance of risks is tilted to the downside.}
+
+\end{frame}
+
+% ── SLIDE 3: Unemployment & EPOP ─────────────────────────────────────────────
+\begin{frame}[shrink=3]{Unemployment \& Labor Supply}
+
+  \includegraphics[width=\textwidth, height=0.48\textheight, keepaspectratio]%
+    {slides_assets/chart_urate_epop.png}
+
+  \vspace{0.1em}
+  \begin{columns}[T]
+    \column{0.5\textwidth}
+    \begin{itemize}\scriptsize\tightsep
+      \item \textbf{Why U-3 vs.\ U-6?} U-3 = active job-seekers only; U-6 adds discouraged workers and involuntary part-timers. A stable gap means the unemployment rise reflects genuine demand weakness --- not workers reclassifying to marginal status.
+      \item U-3: 4.3\%, U-6: 8.0\% -- gap stable; deterioration is real
+      \item BLS benchmark revision: $-$898k (2nd-largest on record) -- true payroll trend was weaker than reported
+    \end{itemize}
+    \column{0.48\textwidth}
+    \begin{itemize}\scriptsize\tightsep
+      \item Prime-age EPOP 80.9\% -- \textit{above} Jan 2020 peak (80.5\%)
+      \item Supply side healthy; rise in $u$ reflects demand cooling, not workers dropping out
+    \end{itemize}
+    \vspace{3pt}
+    \fedquote{Modest hiring rates and rising long-term unemployment may explain household pessimism even as headline indicators appear stable.}{Williams, Mar 3, 2026}
+  \end{columns}
+
+  \keytakeaway{The stable U-3/U-6 gap confirms unemployment has risen through reduced hiring, not through workers becoming discouraged. Labor supply is healthy --- the weakness is entirely on the employer side.}
+
+\end{frame}
+
+% ── SLIDE 4: Payroll & JOLTS ──────────────────────────────────────────────────
+\begin{frame}[shrink=3]{Payroll Momentum \& Job Openings}
+
+  \includegraphics[width=\textwidth, height=0.53\textheight, keepaspectratio]%
+    {slides_assets/chart_payroll_jolts.png}
+
+  \vspace{0.1em}
+  \begin{columns}[T]
+    \column{0.5\textwidth}
+    \begin{itemize}\scriptsize\tightsep
+      \item Jan BLS: +130k headline; but ADP (payroll processor, counts actual paychecks): \textbf{+22k}; Revelio administrative data: \textbf{+3k}. Three independent sources diverge by a factor of 40$\times$ --- January has the largest seasonal adjustment of any month, making BLS uniquely prone to overstating.
+      \item 3M average (+73k) below the $\sim$100k demographic breakeven; trend, not noise, matters
+      \item Benigno-Eggertsson: Phillips Curve kinks at V/U $<$1.0 -- further cooling raises $u$ faster
+    \end{itemize}
+    \column{0.48\textwidth}
+    \begin{itemize}\scriptsize\tightsep
+      \item JOLTS openings: 6.54M (down from 12M peak, Mar 2022)
+      \item V/U below 1.0 for first time since 2020 -- tightness gone
+    \end{itemize}
+    \vspace{3pt}
+    \fedquote{The divergence between [BLS, ADP, Revelio] is unusually wide. Whether January's strength is signal or noise determines the March decision --- close to a coin flip.}{Gov.\ Waller, Feb 23, 2026}
+  \end{columns}
+
+  \keytakeaway{The 3M trend (+73k) and V/U below 1.0 confirm sustained softening that a single noisy payroll print cannot override. Vacancy tightness is gone; further openings declines will push unemployment higher, faster.}
+
+\end{frame}
+
+% ── SLIDE 5: Beveridge Curve ──────────────────────────────────────────────────
+\begin{frame}[shrink=3]{Beveridge Curve: The Inflection Point}
+
+  \begin{columns}[T]
+    \column{0.48\textwidth}
+    \includegraphics[width=\textwidth, height=0.80\textheight, keepaspectratio]%
+      {slides_assets/chart_beveridge.png}
+
+    \column{0.50\textwidth}
+    \vspace{0.5em}
+    \begin{itemize}\small\tightsep
+      \item[\textbullet] \textbf{2022 peak:} openings $>$7\%, unemployment 3.5\% -- far upper-left (extremely tight)
+      \vspace{3pt}
+      \item[\textbullet] \textbf{2023--24:} openings fell sharply; unemployment barely moved -- the soft landing path
+      \vspace{3pt}
+      \item[\textbullet] \textbf{Now:} flatter portion of curve -- each further drop in openings raises unemployment more
+      \vspace{3pt}
+      \item[\textbullet] Same decline in openings that raised $u$ by 0.1pp in 2023 now raises it by 0.3--0.5pp
+      \vspace{3pt}
+      \item[\textbullet] \alert{Soft landing window is narrowing} -- Fed over-tightening from here risks hard landing
+      \vspace{3pt}
+      \item[\color{steelblue}\textbullet] \textit{\scriptsize Williams (Mar 3, 2026): risks to dual mandate now ``in better balance'' -- but V/U below 1.0 is the line not to cross on the downside}
+    \end{itemize}
+
+  \end{columns}
+
+  \keytakeaway{We have crossed the Beveridge Curve inflection point: the same drop in openings that moved unemployment marginally in 2022--23 will push it higher and faster now. The soft landing window is narrowing geometrically.}
+
+\end{frame}
+
+% ── SLIDE 6: Wages & Transmission ────────────────────────────────────────────
+\begin{frame}[shrink=3]{Wages \& Inflation Transmission}
+
+  \includegraphics[width=\textwidth, height=0.46\textheight, keepaspectratio]%
+    {slides_assets/chart_wages_quits.png}
+
+  \vspace{0.1em}
+  % Transmission chain: wages → ULC → inflation-compatible
+  \resizebox{\textwidth}{!}{%
+  \begin{tikzpicture}[every node/.style={font=\footnotesize}, baseline=0]
+    \foreach \val/\sub/\xpos in {%
+      {AHE 3.7\%}/{Wage Growth}/0,%
+      {$-$ Productivity}/{$\approx$2.0\% trend}/3.4,%
+      {ULC $\approx$1.7\%}/{Unit Labor Costs}/6.8,%
+      {$\approx$2\% target}/{Inflation-Compatible}/10.2%
+    }{
+      \node[fill=steelblue!80, text=white, rounded corners=2pt,
+            minimum width=3.0cm, minimum height=0.65cm, align=center] at (\xpos,0) {\val};
+      \node[text=midgray, align=center, font=\scriptsize] at (\xpos,-0.55) {\sub};
+    }
+    \foreach \x in {1.55, 4.95, 8.35}{
+      \draw[->, thick, penngold] (\x,0) -- (\x+0.75,0);
+    }
+  \end{tikzpicture}
+  }
+
+  \vspace{0.1em}
+  \begin{itemize}\scriptsize\tightsep
+    \item Wages, once productivity-adjusted, are \textbf{consistent with 2\% inflation} -- wages are not the source of current inflationary pressure
+    \item Core PCE 3.0\% $=$ ULC ($\sim$1.7pp) $+$ tariff pass-through ($+$0.5--0.75pp, Williams) $+$ lagging components; excess above 2\% is supply-driven, not wage-driven.
+  \end{itemize}
+  \vspace{0.05em}
+  \fedquote{Wage growth [is] consistent with price stability --- no significant second-round effects from tariffs identified.}{Williams, Mar 3, 2026}
+
+  \keytakeaway{Wages are not the inflation problem. The gap between 2\% target and 3.0\% core PCE is explained by tariff pass-through and lagging components --- no wage-price spiral is underway.}
+
+\end{frame}
+
+% ── SLIDE 7: AI Agents & Labor Markets ──────────────────────────────────────
+\begin{frame}[shrink=3]{AI Agents: Structural Shift in Labor Markets%
+  \hfill{\normalfont\tiny\color{midgray}Barr Feb~17; Cook Feb~24; Jefferson Nov~7, 2026}}
+
+  \begin{columns}[T]
+
+    % ── Left: The structural shift ────────────────────────────────────────────
+    \column{0.48\textwidth}
+    \begin{block}{\color{white}From Tasks to Workflows}
+      \begin{itemize}\scriptsize\tightsep
+        \item GenAI adoption: \textbf{33\%} (2023) $\to$ \textbf{79\%} of large firms (2025); worker adoption \textbf{30\%} $\to$ \textbf{46\%} in just 7 months (Jefferson, Nov 2025)
+        \item 2023--24 AI: augments discrete tasks within a role; 2025--26 AI \textit{agents}: execute entire multi-step workflows -- can eliminate the role itself
+        \item IMF SDN/2026/001: entry-level hiring \textbf{already declining} in automatable occupations; 60\% of advanced-economy workers in high-exposure roles
+        \item NBER 33509 (Hampole et al., 2025): aggregate employment effect muted -- but entry-level and early-career workers bear concentrated losses; task reallocation is partial, not full
+      \end{itemize}
+    \end{block}
+
+    % ── Right: Fed governor assessment ───────────────────────────────────────
+    \column{0.48\textwidth}
+    \begin{alertblock}{What Fed Governors Are Saying}
+      \begin{itemize}\scriptsize\tightsep
+        \item \textbf{Barr (Feb 17):} Three scenarios -- gradual, ``jobless boom'' where workers are ``essentially unemployable,'' or stalled. AI productivity raises \textit{r*} -- current rates may be \textit{less restrictive than they appear}
+        \item \textbf{Cook (Feb 24):} ``Job displacement may precede job creation'' -- if AI raises productivity \textit{and} unemployment simultaneously, rate cuts address only the cyclical component; structural displacement requires non-monetary policy
+        \item \textbf{Jefferson (Nov 7):} The key challenge is distinguishing ``cyclical factors from structural change'' -- AI complicates the Fed's real-time measurement problem
+      \end{itemize}
+    \end{alertblock}
+
+  \end{columns}
+
+  \vspace{0.1em}
+  {\color{penngold}\rule{\textwidth}{0.4pt}}
+  \vspace{0.05em}
+
+  \begin{columns}[T]
+    \column{0.60\textwidth}
+    \begin{itemize}\scriptsize\tightsep
+      \item \textbf{The low-hire link:} firms deferring headcount while evaluating agent deployment -- AI is a plausible structural driver of the hiring freeze Waller described
+      \item Phillips Curve embeds a \textit{cyclical} view of unemployment; agent-driven structural displacement breaks that assumption and complicates the dual mandate
+    \end{itemize}
+    \column{0.37\textwidth}
+    \begin{itemize}\scriptsize\tightsep
+      \item \textbf{Signal to watch:} white-collar initial claims and software/finance payrolls as leading indicators of agent-driven displacement
+    \end{itemize}
+  \end{columns}
+
+  \keytakeaway{AI may be a structural driver of the low-hire dynamic --- if so, rate cuts cannot fix what isn't cyclical. The critical Fed challenge is distinguishing agent-driven structural job loss from demand-driven cyclical weakness in real time.}
+
+\end{frame}
+
+% ── SLIDE 8: Iran Conflict -- New Supply-Side Inflation Risk ─────────────────
+\begin{frame}[shrink=5]{Iran Conflict: New Upside Inflation Risk%
+  \hfill{\normalfont\tiny\color{midgray}Op.\ Epic Fury, Feb 28, 2026; Hormuz crisis ongoing}}
+
+  % Key-number strip (alert red)
+  \resizebox{\textwidth}{!}{%
+  \begin{tikzpicture}
+    \foreach \val/\lbl/\xpos in {%
+      {+13\%}/{Brent Crude Spike (Feb 28--Mar 3)}/0,%
+      {20\%}/{Global Oil+LNG via Hormuz}/4.0,%
+      {+0.6pp}/{Goldman: PCE by Year-End}/8.0,%
+      {31\%}/{June Cut Odds (was 56\%)}/12.0%
+    }{
+      \node[fill=alertred, text=white, rounded corners=3pt,
+            minimum width=3.4cm, minimum height=1.05cm,
+            align=center, font=\small] at (\xpos,0)
+        {\textbf{\large\val}\\[2pt]\tiny\lbl};
+    }
+  \end{tikzpicture}
+  }
+
+  \vspace{0.1em}
+  {\color{penngold}\rule{\textwidth}{0.4pt}}
+  \vspace{0.05em}
+
+  \begin{columns}[T]
+    \column{0.50\textwidth}
+    \begin{itemize}\scriptsize\tightsep
+      \item US/Israel strikes Feb~28; Hormuz effectively closed (80\% traffic drop); Brent \$73 $\to$ \$82/bbl; European LNG +38\%
+      \item \textbf{Stagflationary supply shock:} raises prices \textit{and} lowers output -- textbook response is to look through if \textit{temporary}; Waller's existing tariff look-through logic now faces compounding shocks stacked on 3\% core PCE
+      \item \textbf{Duration determines impact:}
+        \begin{itemize}\scriptsize\tightsep
+          \item \textit{$<$4 weeks (strait reopens):} oil returns to $\sim$\$74; PCE impact $\approx$+0.2pp; June cut back on table
+          \item \textit{1--3 months (Goldman baseline):} oil averages \$85--90; PCE $+$0.6pp by year-end; September earliest
+          \item \textit{3+ months (\$100+ oil):} PCE $+$1.0--1.5pp; no 2026 cuts; global recession risk; potential hike debate
+        \end{itemize}
+    \end{itemize}
+    \column{0.46\textwidth}
+    \begin{itemize}\scriptsize\tightsep
+      \item March FOMC (Mar 17--18): cut probability \textbf{effectively 0\%}; market fully pricing hold
+      \item Collins, Barkin (Mar 4): inflation ``too high'' to cut
+      \item \textbf{Waller's coin-flip resolved hawkish} by Iran regardless of Feb payrolls (Mar 6)
+      \item \textbf{Key tail risk:} if inflation expectations de-anchor, Fed faces hike pressure in an already fragile labor market -- the worst possible dual mandate conflict
+    \end{itemize}
+  \end{columns}
+
+  \vspace{0.03em}
+  \fedquote{The recent Iran situation puts the Fed even more on hold, more reluctant to cut rates than they were before this happened.}{Yellen, Mar 2, 2026}
+
+  \keytakeaway{Duration determines everything: a brief disruption is manageable; sustained Hormuz closure at \$100/bbl closes the entire 2026 cutting window. March is already a hold; June depends on whether the strait reopens.}
+
+\end{frame}
+
+% ── SLIDE 9: Policy Implications ─────────────────────────────────────────────
+\begin{frame}[shrink=8]{Policy Implications}
+
+  % Inflation context strip
+  {\scriptsize\color{midgray}
+    \textbf{Inflation context:} Core PCE $\approx$3.0\%; tariffs (Sec.~122, 10--15\%) add \textbf{+0.5--0.75pp} (Williams, Mar~3) -- a \textit{one-time level shift} expected to fade, with core easing to \textbf{2.25--2.5\%} by year-end absent further shocks.
+    Iran oil now threatens to \textbf{delay or reverse} that path (+0.6pp, Goldman Sachs).
+  }
+
+  \vspace{0.08em}
+  {\color{penngold}\rule{\textwidth}{0.4pt}}
+  \vspace{0.05em}
+
+  \begin{columns}[T]
+    \column{0.46\textwidth}
+    \begin{block}{\color{white}If Feb payrolls $>$ +175k}
+      \begin{itemize}\scriptsize\tightsep
+        \item Labor resilience + Iran inflation = hold at 3.50--3.75\% well into H2
+        \item No room to cut: tariff pass-through + oil shock stacks above 3\%
+        \item Waller forced to abandon dissent; consensus hold
+      \end{itemize}
+    \end{block}
+
+    \column{0.46\textwidth}
+    \begin{alertblock}{If Feb payrolls $<$ +75k}
+      \begin{itemize}\scriptsize\tightsep
+        \item Dual mandate conflict: weak labor vs.\ Iran inflation
+        \item Hold March; dovish signal for September if Hormuz resolves
+        \item Cut only if oil fades AND core not re-accelerating
+      \end{itemize}
+    \end{alertblock}
+  \end{columns}
+
+  \vspace{0.1em}
+  {\color{penngold}\rule{\textwidth}{0.5pt}}
+  \vspace{0.05em}
+
+  \begin{columns}[T]
+    \column{0.54\textwidth}
+    {\footnotesize\textbf{Watchlist}}
+    \begin{itemize}\scriptsize\tightsep
+      \item \textbf{Mar 6} -- Feb payrolls: sets labor market narrative
+      \item \textbf{Mar 11} -- Feb CPI: services disinflation or re-accel?
+      \item \textbf{Ongoing} -- Hormuz: \$100/bbl oil $\Rightarrow$ no 2026 cuts
+      \item \textbf{Apr 1} -- Mar payrolls: DOGE impact fully visible
+    \end{itemize}
+
+    \column{0.43\textwidth}
+    {\footnotesize\textbf{What would change our view}}
+    \begin{itemize}\scriptsize\tightsep
+      \item Hormuz reopens quickly $\Rightarrow$ June cut back on table
+      \item Claims $>$250k sustained $\Rightarrow$ cut despite inflation
+      \item Break-evens spike $>$3\% $\Rightarrow$ hike risk re-emerges
+    \end{itemize}
+  \end{columns}
+
+  \vspace{0.05em}
+  \begin{center}
+  {\scriptsize\textit{Base case: Hold March 17--18 \textbf{and} June. Iran oil + compounding tariff inflation foreclose near-term cuts. %
+  First cut \textbf{September 2026} at earliest, conditional on Hormuz resolution and core easing toward 2.5\%.}}
+  \end{center}
+
+  \keytakeaway{Iran has converted a soft-landing setup into a genuine dual mandate conflict. Hold March and June; first cut September at earliest --- only if oil normalizes and core trends toward 2.5\%.}
+
+\end{frame}
+
+\end{document}
